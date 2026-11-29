@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get to know me ♡ | Sakura Rei</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4a1d33;--rose:#d6336c;--blush:#ffd9e6;--petal:#ffb3cd;--mist:#fff4f8;--line:#f4c2d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Zen Maru Gothic",sans-serif;color:var(--ink);line-height:1.6;min-height:100vh;padding:0 16px 56px;
+  background:radial-gradient(circle at 15% 0%,var(--blush),transparent 55%),radial-gradient(circle at 100% 40%,#ffe8f1,transparent 50%),var(--mist)}
+.petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.petal{position:absolute;top:-30px;width:14px;height:11px;background:var(--petal);border-radius:100% 0 100% 0;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg) translateX(60px)}}
+@media (prefers-reduced-motion:reduce){.petal{display:none}}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto}
+header{text-align:center;padding:44px 0 26px}
+.mark{width:64px;height:64px;margin:0 auto 18px;border-radius:20px;background:var(--rose);box-shadow:6px 6px 0 var(--petal);display:grid;place-items:center;color:#fff;font:800 30px "Shippori Mincho",serif}
+h1{font:800 clamp(38px,10.5vw,56px)/1.08 "Shippori Mincho",serif;margin:0}
+h1 span{color:var(--rose)}
+.by{margin:10px 0 0;font:600 18px "Shippori Mincho",serif;color:var(--rose)}
+header p.sub{margin:12px auto 0;max-width:36ch;color:#8a5169}
+form{background:#fff;border:1px solid var(--line);border-radius:28px;padding:26px 20px;box-shadow:0 18px 40px -22px rgba(214,51,108,.45)}
+fieldset{border:0;padding:0;margin:0 0 30px}
+legend{font:800 22px "Shippori Mincho",serif;padding:0;margin-bottom:4px}
+.desc{margin:0 0 16px;color:#8a5169;font-size:15px}
+.q{margin-bottom:16px}
+label{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+label i{color:var(--rose);font-style:normal}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fffafc;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{min-height:88px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#c7a0b2}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--petal);border-color:var(--rose)}
+.song{background:var(--blush);border-radius:18px;padding:14px}
+.song input{background:#fff}
+.hint{font-size:13px;color:#a27089;margin-top:6px}
+button{width:100%;font:700 17px "Zen Maru Gothic",sans-serif;color:#fff;background:var(--rose);border:0;border-radius:16px;padding:16px;cursor:pointer;transition:transform .15s,background .15s}
+button:hover{background:#b8285b}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6;cursor:wait}
+.note{font-size:13px;color:#a27089;text-align:center;margin:0 0 16px}
+.msg{display:none;margin-top:18px;padding:16px;border-radius:16px;text-align:center}
+.msg.ok{display:block;background:#e9f9ef;color:#1d5c37}
+.msg.err{display:block;background:#ffe3e3;color:#9b1c1c}
+.msg a{color:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<div class="petals" id="petals" aria-hidden="true"></div>
+<main>
+  <header>
+    <div class="mark" aria-hidden="true">桜</div>
+    <h1>Get to know <span>me ♡</span></h1>
+    <p class="by">your sakura rei</p>
+    <p class="sub">Answer what you like. The songs you share go straight into our playlist.</p>
+  </header>
+
+  <form id="form"></form>
+</main>
+
+<script>
+// ====== PALITAN MO LANG ITO ======
+const BACKEND_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE"; // nagtatapos sa /exec
+const PLAYLIST_URL = "https://open.spotify.com/playlist/14SOPm5gsPtQLCaBNkpKu7";
+// =================================
+
+// type: t=text (default), d=date, s=select, a=textarea, song=song field
+const SECTIONS = [
+  { title: "About yourself", desc: "What's your name w/ nickname, birthday, and three words that best describe your personality?",
+    fields: [
+      { n: "fullName", l: "Your name", p: "Complete name", r: 1 },
+      { n: "nickname", l: "Nickname", p: "What should I call you?", r: 1 },
+      { n: "birthday", l: "Birthday", t: "d" },
+      { n: "threeWords", l: "Three words that describe you", p: "e.g. quiet, funny, curious" }
+    ] },
+  { title: "Hobbies & interests", desc: "What do you usually enjoy doing during your free time?",
+    fields: [{ n: "hobbies", l: "Free time favorites", t: "a", p: "Things you love doing..." }] },
+  { title: "Your favorites", desc: "Your food, drink, color, song, movie, and place.",
+    fields: [
+      { n: "food", l: "Favorite food", p: "Food" },
+      { n: "drink", l: "Favorite drink", p: "Drink" },
+      { n: "color", l: "Favorite color", p: "Color" },
+      { n: "song", l: "Favorite song", p: "Song title — Artist", t: "song", r: 1,
+        h: "Type the title and artist. It will be added to the playlist when you send your answers." },
+      { n: "movie", l: "Favorite movie", p: "Movie" },
+      { n: "place", l: "Favorite place", p: "Place" }
+    ] },
+  { title: "Personal preferences", desc: "Are you a morning person or a night owl? What little things make you happy, and what is your biggest pet peeve?",
+    fields: [
+      { n: "chronotype", l: "Morning person or night owl?", t: "s", o: ["Morning person", "Night owl", "A little of both"] },
+      { n: "littleThings", l: "Little things that make you happy", t: "a", p: "Small joys..." },
+      { n: "petPeeve", l: "Biggest pet peeve", p: "What annoys you the most?" }
+    ] },
+  { title: "Random facts", desc: "What's one random or unexpected fact about yourself that most people don't know?",
+    fields: [{ n: "randomFact", l: "Your random fact", t: "a", p: "Something people might not know..." }] },
+  { title: "Memories & dreams", desc: "What's your happiest memory, and what's one dream or goal you really want to achieve in life?",
+    fields: [
+      { n: "happiestMemory", l: "Happiest memory", t: "a", p: "Tell us about it..." },
+      { n: "dream", l: "A dream or goal", t: "a", p: "What do you want to achieve?" }
+    ] },
+  { title: "Bonus questions", desc: "Optional, but the first one also goes into the playlist.",
+    fields: [
+      { n: "memorySong", l: "What song takes you back to a specific memory?", p: "Song title — Artist", t: "song",
+        h: "Optional. This one also goes into the playlist." },
+      { n: "proud", l: "What's something you're proud of that nobody asks about?", t: "a", p: "Your answer..." },
+      { n: "tryThisYear", l: "What's one thing you want to try before the year ends?", t: "a", p: "Your answer..." }
+    ] }
+];
+
+const form = document.getElementById("form");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function fieldHTML(f) {
+  const req = f.r ? " required" : "";
+  const lab = `<label for="${f.n}">${esc(f.l)}${f.r ? " <i>*</i>" : ""}</label>`;
+  let input;
+  if (f.t === "a") input = `<textarea id="${f.n}" name="${f.n}" placeholder="${esc(f.p || "")}"></textarea>`;
+  else if (f.t === "s") input = `<select id="${f.n}" name="${f.n}"><option value="">Choose one</option>${f.o.map(o => `<option>${esc(o)}</option>`).join("")}</select>`;
+  else input = `<input id="${f.n}" name="${f.n}" type="${f.t === "d" ? "date" : "text"}" placeholder="${esc(f.p || "")}"${req}>`;
+  const hint = f.h ? `<div class="hint">${esc(f.h)}</div>` : "";
+  return `<div class="q${f.t === "song" ? " song" : ""}">${lab}${input}${hint}</div>`;
+}
+
+form.innerHTML = SECTIONS.map(s =>
+  `<fieldset>${s.fields.map(fieldHTML).join("")}</fieldset>`
+).join("") +
+  `<p class="note">Questions with * are required. You can skip the rest.</p>
+   <button type="submit" id="btn">Send my answers</button>
+   <div class="msg" id="msg" role="status" aria-live="polite"></div>`;
+
+// falling petals
+const box = document.getElementById("petals");
+for (let i = 0; i < 16; i++) {
+  const p = document.createElement("span");
+  p.className = "petal";
+  p.style.left = Math.random() * 100 + "vw";
+  p.style.animationDuration = 9 + Math.random() * 10 + "s";
+  p.style.animationDelay = -Math.random() * 16 + "s";
+  box.appendChild(p);
+}
+
+const btn = document.getElementById("btn");
+const msg = document.getElementById("msg");
+function show(type, html) { msg.className = "msg " + type; msg.innerHTML = html; }
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  btn.disabled = true; btn.textContent = "Sending...";
+  msg.className = "msg";
+  const data = Object.fromEntries(new FormData(form).entries());
+  try {
+    // text/plain para walang CORS preflight (hindi kaya ng Apps Script)
+    const res = await fetch(BACKEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(data)
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || "Something went wrong");
+    const lines = out.songs.map(s =>
+      s.found ? `<b>${esc(s.label)}</b> ${s.status === "duplicate" ? "(already in the playlist)" : "(added)"}`
+              : `Couldn't find "${esc(s.typed)}"`).join("<br>");
+    show("ok", `Thank you! Your answers are saved.<br>${lines}<br><a href="${PLAYLIST_URL}" target="_blank" rel="noopener">Open the playlist</a>`);
+    form.reset();
+  } catch (err) {
+    show("err", "Couldn't send: " + esc(err.message) + ". Check your connection and try again.");
+  } finally {
+    btn.disabled = false; btn.textContent = "Send my answers";
+  }
+});
+</script>
+</body>
+</html>
